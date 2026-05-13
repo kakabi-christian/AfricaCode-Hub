@@ -1,0 +1,35 @@
+#!/bin/bash
+#==========================================================================
+# Hook pre-commit AfriCode Hub (Projet CamerPay)
+# 1. Vérifie qu'aucun fichier .log ne se trouve dans le staging
+# 2. Vérifie qu'aucun console.log n'est présent dans les fichiers JS
+#==========================================================================
+
+echo "[AfriCode Hub] Vérification Pre-commit en cours ........."
+
+# --- 1. Vérification des fichiers .log ---
+LOG_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep "\.log$")
+
+if [ ! -z "$LOG_FILES" ]; then
+    echo "[AfriCode Hub] ERREUR: Vous essayez de commiter des fichiers .log !"
+    echo "Fichiers détectés : $LOG_FILES"
+    echo "Action : Retirez ces fichiers de l'index avant de continuer."
+    exit 1
+fi
+
+# --- 2. Vérification des console.log dans les fichiers .js ---
+FICHIERS_JS=$(git diff --cached --name-only --diff-filter=ACM | grep "\.js$")
+
+if [ ! -z "$FICHIERS_JS" ]; then
+    RESULTATS=$(grep -n "console\.log" $FICHIERS_JS 2>/dev/null)
+    
+    if [ ! -z "$RESULTATS" ]; then 
+        echo "[AfriCode Hub] ERREUR: Des console.log ont été trouvés dans les fichiers JS !"
+        echo "$RESULTATS"
+        echo "Action : Supprimez ces logs de débogage avant de commit."
+        exit 1
+    fi 
+fi
+
+echo "[AfriCode Hub] Vérification terminée avec succès. Aucun problème trouvé."
+exit 0

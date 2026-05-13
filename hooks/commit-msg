@@ -1,0 +1,30 @@
+#!/bin/bash
+#==========================================================================
+# Hook commit-msg AfriCode Hub
+# Vérifie que le message respecte la norme : <type>(<scope>): <description>
+#==========================================================================
+
+MESSAGE=$(cat "$1")
+
+# 1. Ignorer les messages de merge automatique
+if echo "$MESSAGE" | grep -q "^Merge"; then
+    exit 0
+fi
+
+# 2. Définition du pattern Regex (Conventional Commits)
+PATTERN="^(feat|fix|docs|test|style|chore|refactor|perf|ci|build|revert)(\([a-zA-Z0-9_-]+\))?: .{1,100}$"
+
+# 3. Vérification de la conformité
+if ! echo "$MESSAGE" | grep -qE "$PATTERN"; then
+    echo "**********************************************************"
+    echo "❌ [AFRICODE HUB] Erreur: Message de commit non conforme !"
+    echo "**********************************************************"
+    echo "Format attendu : <type>(<scope>): <description>"
+    echo "Exemple : feat(ui): ajout du bouton de paiement"
+    echo "Types autorisés : feat, fix, docs, test, style, chore, refactor, perf, ci, build, revert"
+    echo "**********************************************************"
+    exit 1
+fi
+
+echo "✅ [AFRICODE HUB] Message de commit conforme !"
+exit 0
